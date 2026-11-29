@@ -6,6 +6,7 @@ import pyvista as pv
 
 humeral_path = "C:/Users/kgpar/OneDrive/Documents/ee332/EE332-Final-Project/humeral_jpg/"
 c1_path = "C:/Users/kgpar/OneDrive/Documents/ee332/EE332-Final-Project/c1_jpg/"
+head_path = "C:/Users/kgpar/OneDrive/Documents/ee332/EE332-Final-Project/head_jpg/"
 slices = []
 
 # segmentation - divide image from background + edge detection - use only edges as inputs
@@ -50,7 +51,7 @@ def preprocessing(filepath, method):
         #pure thresholding
 
         # set arbitrary threshold - essentially pure image
-        threshold = 80
+        threshold = 180
         filter = cv2.createCLAHE(40, [8,8])
         clahe_img	= filter.apply(img)
 
@@ -99,10 +100,10 @@ def volume(slices):
 
 def main():
     slices = []
-    for ii in range(1, 102):
+    for ii in range(1, 234):
         filenum = str(ii).zfill(4)
-        filepath = str(humeral_path)+"hum"+filenum+".jpg"
-        slice = preprocessing(filepath, 's')
+        filepath = str(head_path)+"VHFCT1mm-Head ("+str(ii)+").jpg"
+        slice = preprocessing(filepath, 't')
         slices.append(slice)
 
     volume(slices)
