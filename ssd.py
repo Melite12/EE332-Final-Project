@@ -21,16 +21,20 @@ def preprocessing(filepath, method):
         # apply blurring filter 
         img_blur = cv2.GaussianBlur(img, (11, 11), 0)
 
+        
+        filter = cv2.createCLAHE(40, [8,8])
+        clahe_img	= filter.apply(img_blur)
+
         # sobel edge detection
 
-        sobel_edgesx = cv2.Sobel(img_blur, cv2.CV_64F, 1, 0, 5)
-        sobel_edgesy = cv2.Sobel(img_blur, cv2.CV_64F, 0, 1, 5)
+        sobel_edgesx = cv2.Sobel(clahe_img, cv2.CV_64F, 1, 0, 5)
+        sobel_edgesy = cv2.Sobel(clahe_img, cv2.CV_64F, 0, 1, 5)
 
         magnitude = cv2.magnitude(sobel_edgesx, sobel_edgesy)
         m_scaled = cv2.convertScaleAbs(magnitude)
 
         # thresholding
-        threshold = 40
+        threshold = 100
     
 
         edges_map = m_scaled > threshold 
@@ -42,6 +46,22 @@ def preprocessing(filepath, method):
 
         edges_closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
         slice = edges_closed
+    elif method == 't':
+        #pure thresholding
+
+        # set arbitrary threshold - essentially pure image
+        threshold = 80
+        filter = cv2.createCLAHE(40, [8,8])
+        clahe_img	= filter.apply(img)
+
+        edges_map = clahe_img > threshold 
+        
+        edges = cv2.convertScaleAbs(edges_map * 255)
+        
+        # cv2.imshow('no preprocessing edges', edges)
+        # cv2.waitKey(0) 
+        # cv2.destroyAllWindows()
+        slice = edges
 
     return slice
 
@@ -79,10 +99,10 @@ def volume(slices):
 
 def main():
     slices = []
-    for ii in range(1, 47):
+    for ii in range(1, 102):
         filenum = str(ii).zfill(4)
-        filepath = str(c1_path)+"c1_"+filenum+".jpg"
-        slice = preprocessing(filepath, 'c')
+        filepath = str(humeral_path)+"hum"+filenum+".jpg"
+        slice = preprocessing(filepath, 's')
         slices.append(slice)
 
     volume(slices)
