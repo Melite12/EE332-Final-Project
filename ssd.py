@@ -88,11 +88,8 @@ def volume(slices):
     plotter.show()
 
 
-
-
 #preprocessing function (method, img)
     #return processed slice
-
 
 # create volume function (slices list, )
 
