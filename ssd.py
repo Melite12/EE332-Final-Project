@@ -12,26 +12,17 @@ humeral_path_MD = r"C:\Users\manas\OneDrive - Northwestern University\Northweste
 c1_path_MD = r"C:\Users\manas\OneDrive - Northwestern University\Northwestern\Quarters\Fall 2026\EE332\EE332-Final-Project\c1_jpg/"
 head_path_MD = r"C:\Users\manas\OneDrive - Northwestern University\Northwestern\Quarters\Fall 2026\EE332\EE332-Final-Project\head_jpg/"
 corey_path =  "C:/Users/kgpar/OneDrive/Documents/ee332/EE332-Final-Project/corey_jpg/"
+
 slices = []
-filepath = str(corey_path)+ str(254) + str(466) + ".jpg"
-img_for_shape = cv2.imread(filepath, cv2.IMREAD_GRAYSCALE)
-x = img_for_shape.shape[1]
-y = img_for_shape.shape[0]
-print(x,y)
+
+
 # segmentation - divide image from background + edge detection - use only edges as inputs
 
 def preprocessing(filepath, method):
     img = cv2.imread(filepath, cv2.IMREAD_GRAYSCALE)
     
-    # cv2.imshow('New Image', img)
-    # cv2.waitKey(0) 
-    # cv2.destroyAllWindows()
     if img is not None:
-        if (img.shape) != (512, 512):
-            print(img.shape)
-            print(filepath)
-        img = img[0:x, 0:y]
-
+   
         if method == 'c':
             img_blur = cv2.GaussianBlur(img, (3, 3), 0)
             edges = cv2.Canny(img, 96, 48)
@@ -40,10 +31,6 @@ def preprocessing(filepath, method):
         elif method  == 's':
             # apply blurring filter 
             img_blur = cv2.GaussianBlur(img, (11, 11), 0)
-
-            
-            filter = cv2.createCLAHE(40, [8,8])
-            clahe_img	= filter.apply(img_blur)
 
             # sobel edge detection
 
@@ -56,7 +43,6 @@ def preprocessing(filepath, method):
             # thresholding
             threshold = 100
         
-
             edges_map = m_scaled > threshold 
 
             edges =cv2.convertScaleAbs(edges_map * 255)
@@ -66,6 +52,7 @@ def preprocessing(filepath, method):
 
             edges_closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
             slice = edges_closed
+
         elif method == 't':
             #pure thresholding
 
@@ -74,18 +61,8 @@ def preprocessing(filepath, method):
             filter = cv2.createCLAHE(40, [8,8])
             clahe_img	= filter.apply(img)
 
-            # cv2.imshow('New Image', clahe_img)
-            # cv2.waitKey(0) 
-            # cv2.destroyAllWindows()
-
-            edges_map = img > threshold 
-            
-            
-            edges = cv2.convertScaleAbs(edges_map * 255)
-            
-            # cv2.imshow('no preprocessing edges', edges)
-            # cv2.waitKey(0) 
-            # cv2.destroyAllWindows()
+            edges_map = img > threshold  
+            edges = cv2.convertScaleAbs(edges_map * 255)           
             slice = edges
 
         return slice
@@ -94,6 +71,7 @@ def volume(slices):
 
     #remove none slices
     clean_slices = [x for x in slices if x is not None]
+
     # create 3D volume from set of images
     volume = np.stack(clean_slices, axis=0)
 
@@ -112,14 +90,6 @@ def volume(slices):
     plotter.show()
 
 
-#preprocessing function (method, img)
-    #return processed slice
-
-# create volume function (slices list, )
-
-# volume = np.stack(slices, axis=0)
-
-
 
 def main():
     slices = []
@@ -127,14 +97,17 @@ def main():
     # head has range 1-234, c1 has 1-47, humerus has 1-102, Corey has 466-567
     for ii in range(1, 47):
         filenum = str(ii).zfill(4)
+
+        #uncomment relevant filepath: 
         # filepath = str(humeral_path) + "hum" + filenum + ".jpg"
         # filepath_head = str(head_path_MD)+"VHFCT1mm-Head ("+str(ii)+").jpg"
         # filepath = str(corey_path)+ str(254) + str(ii) + ".jpg"
         filepath = str(c1_path) + "c1_" + filenum + ".jpg"
         # print(filepath)
-        filepath_humeral = str(humeral_path_MD)+"hum"+filenum+".jpg"
-        filepath_c1 = str(c1_path_MD)+"c1_"+filenum+".jpg"
-        slice = preprocessing(filepath_head, 'c')
+        # filepath_humeral = str(humeral_path_MD)+"hum"+filenum+".jpg"
+        # filepath_c1 = str(c1_path_MD)+"c1_"+filenum+".jpg"
+        
+        slice = preprocessing(filepath, 'c')
         slices.append(slice)
 
     volume(slices)
@@ -143,6 +116,3 @@ if __name__ == "__main__":
     main()
 
 
-# add light source 
-
-# 3d render 
