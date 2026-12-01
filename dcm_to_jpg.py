@@ -5,8 +5,8 @@ import numpy as np
 import pydicom
 from PIL import Image
 
-INPUT_DIR = "C:/Users/kgpar/OneDrive/Documents/ee332/EE332-Final-Project/head"
-OUTPUT_DIR = "C:/Users/kgpar/OneDrive/Documents/ee332/EE332-Final-Project/head_jpg"
+INPUT_DIR = "C:/Users/kgpar/OneDrive/Documents/ee332/EE332-Final-Project/corey/2543"
+OUTPUT_DIR = "C:/Users/kgpar/OneDrive/Documents/ee332/EE332-Final-Project/corey_jpg"
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 

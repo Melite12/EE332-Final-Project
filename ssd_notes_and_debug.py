@@ -123,8 +123,8 @@ cv2.waitKey(0)
 cv2.destroyAllWindows()
 
 
-sobel_edgesx = cv2.Sobel(clahe_img, cv2.CV_64F, 1, 0, 5)
-sobel_edgesy = cv2.Sobel(clahe_img, cv2.CV_64F, 0, 1, 5)
+sobel_edgesx = cv2.Sobel(img, cv2.CV_64F, 1, 0, 5)
+sobel_edgesy = cv2.Sobel(img, cv2.CV_64F, 0, 1, 5)
 
 magnitude = cv2.magnitude(sobel_edgesx, sobel_edgesy)
 m_scaled = cv2.convertScaleAbs(magnitude)
@@ -149,7 +149,7 @@ cv2.destroyAllWindows()
 
 #try other edge finding algorithms = sobel, roberts cross etc
 
-threshold = 100
+threshold = 50
 
 edges_map = m_scaled > threshold 
 
@@ -159,7 +159,7 @@ edges =cv2.convertScaleAbs(edges_map * 255)
 kernel = np.ones([5,5])
 edges_closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
 
-cv2.imshow('sobel + clahe edges', edges_closed)
+cv2.imshow('sobel edges', edges_closed)
 cv2.waitKey(0) 
 cv2.destroyAllWindows()
 
