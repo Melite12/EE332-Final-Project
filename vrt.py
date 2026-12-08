@@ -1,4 +1,6 @@
 import argparse
+import scipy
+import numpy as np
 from pathlib import Path
 import pyvista as pv
 from vtkmodules.vtkCommonDataModel import vtkPiecewiseFunction
@@ -19,16 +21,18 @@ BONE_COLOR_POINTS = (
 
 # Opacity points (HU, opacity)
 Opacity = {
-    "c1": [(-350, 0.00), (100, 0.7), (2200, 0.70), (3000, 0.00)],
-        # reduced start point, bone is kept but can see some table
-        # the 0.7 stays till max of c1 HU (around 2000)
+    "c1": [(-350, 0.00), (100, 0.7), (2200, 0.70), (3000, 0.00)], 
     "head": [(-100, 0.00),(150, 0.0125), (2900, 0.60), (3000, 0.60), (3100, 0.00)],
-        # 0 to -100 has the skin, but linear between -100 and 2900 isn't working great
-    "humeral1": [(-400, 0.00), (-200, 0.70), (2200, 0.70), (3000, 0.00)],
-        # below 400, the surface just under bone starts showing
-        # brought startup closer to see more of the top of the bones
-        # the falling range is still outside the range of values encompassed
+    "humeral1": [(-520, 0.00), (-280, 0.70), (2200, 0.70), (3000, 0.00)],
+    "corey": [(-100, 0.00),(150, 0.0125), (2900, 0.60), (3000, 0.60), (3100, 0.00)],
 }
+
+# reduced start point, bone is kept but can see some table
+# the 0.7 stays till max of c1 HU (around 2000)
+# 0 to -100 has the skin, but linear between -100 and 2900 isn't working great
+# below 400, the surface just under bone starts showing
+# brought startup closer to see more of the top of the bones
+# the falling range is still outside the range of values encompassed
 
 # Raw Path
 humeral_path_MD = r"C:\Users\manas\OneDrive - Northwestern University\Northwestern\Quarters\Fall 2026\EE332\EE332-Final-Project\humeral1/"
@@ -49,6 +53,18 @@ def convert_3D(folder: str) -> pv.ImageData:
     # VTKimage -> pyvista (I used VTK because this is done so easily)
     img_3D = pv.wrap(reader.GetOutput())
     return img_3D 
+
+
+def preprocess(img_3D: pv.ImageData) -> pv.ImageData:
+
+    nx, ny, nz = img_3D.dimensions
+    hu = img_3D.active_scalars.reshape(nz, ny, nx)
+
+    # Gaussian - not too much difference
+    blurred = scipy.ndimage.gaussian_filter(hu, sigma=1, output=np.float32)
+    img_3D.point_data[img_3D.active_scalars_name] = blurred.ravel()
+    return img_3D
+
 
 
 # Step 2: Set up the volume renderer
@@ -104,8 +120,11 @@ def main() -> None:
 
     # This creates folder path automatically (don't need to use hardcoded value)
     folder = Path(__file__).resolve().parent / args.input
+    dcm_folder = folder / "2543" if args.input == "corey" else folder
     
-    img_3D = convert_3D(folder)
+    img_3D = convert_3D(dcm_folder)
+
+    img_3D_preprocessed = preprocess(img_3D)
 
     # MetaData about our img_3D
         # Spacing = space between each voxel (x,y,z)
@@ -117,7 +136,7 @@ def main() -> None:
     #     f"Spacing (mm): {spacing}\nHU range: {min_hu:g} to {max_hu:g}",
     #     flush=True,
     # )
-    show_volume(img_3D, folder, use_color=args.color)
+    show_volume(img_3D_preprocessed, folder, use_color=args.color)
 
 
 if __name__ == "__main__":
